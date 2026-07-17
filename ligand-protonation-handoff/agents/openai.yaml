@@ -1,0 +1,4 @@
+interface:
+  display_name: "配体质子化交接"
+  short_description: "将清洗后的二维库质子化、加显式氢并执行 3D 前 QC。"
+  default_prompt: "Use $ligand-protonation-handoff to protonate my cleaned 2D library, add explicit hydrogens, and prepare its 3D-entry QC."

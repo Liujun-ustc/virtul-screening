@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ligand 3D and PDBQT Preparation"
+  short_description: "Generate QC-checked 3D ligands and Meeko PDBQT"
+  default_prompt: "Use $ligand-3d-pdbqt-preparation to generate QC-checked 3D conformers and Meeko PDBQT files from a ligand-protonation-handoff output."

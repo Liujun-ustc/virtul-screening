@@ -1,0 +1,4 @@
+interface:
+  display_name: "化合物库构建与清洗"
+  short_description: "提取、清洗、去重并审计二维小分子库"
+  default_prompt: "使用 $chemical-library-cleaning 检查并构建可追溯的二维化合物库；保留原始文件、来源和审计记录，不进行对接或相似性筛选。"
