@@ -2,9 +2,9 @@
 
 用于进行虚拟筛选 workflow 的仓库。
 
-## LDHA Virtual Screening Skills
+## Virtual Screening Workflow Skills
 
-This repository currently contains three Codex skills produced during the LDHA virtual-screening project.
+This repository currently contains three reusable Codex skills for small-molecule virtual-screening workflows.
 
 ## Skills
 
