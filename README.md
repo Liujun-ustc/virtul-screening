@@ -1,6 +1,10 @@
-# LDHA Virtual Screening Skills
+# virtul-screening
 
-This repository contains three Codex skills produced during the LDHA virtual-screening project.
+用于进行虚拟筛选 workflow 的仓库。
+
+## LDHA Virtual Screening Skills
+
+This repository currently contains three Codex skills produced during the LDHA virtual-screening project.
 
 ## Skills
 
