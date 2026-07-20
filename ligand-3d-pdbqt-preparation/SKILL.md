@@ -15,7 +15,7 @@ description: Generate docking-input 3D ligands and PDBQT files from ligand-proto
 - 默认读取 `selected_protonated_isomeric_smiles` 后立即 `Chem.AddHs`。若存在 `fully_explicit_protonated_isomeric_smiles`，将其作为显式氢计数和重原子结构交叉检查，不依赖默认 SMILES 解析保留氢。
 - 每个 `protomer_id` 默认请求 5 个可复现的 ETKDGv3 构象，优化全部已生成构象，并优先从已收敛构象中保留力场能量最低者；不要把该构象解释为溶液中的全局最低能或唯一生物活性构象。
 - 优先使用 MMFF94s；仅在缺少参数、优化异常或配置允许的未收敛情况下使用 UFF。始终记录实际路线、返回码和能量。
-- Meeko 只进行 AutoDock 参数化和 PDBQT 写出；它不生成 3D、不重新质子化，也不代替上游化学实体 QC。
+- Meeko 只进行 AutoDock 参数化和 PDBQT 写出；它不生成 3D、不重新质子化，也不代替上游化学实体 QC。Meeko 后的 PDBQT 是 Vina/Uni-Dock 的“对接引擎输入”，不是最终化学结构档案；最终化学拓扑、键级、芳香性、立体化学和显式氢仍以 `source_3d_qc.sdf` 为准。
 - 任何嵌入、优化、立体继承、坐标、SDF 往返、Meeko 或 PDBQT QC 失败均不得静默进入标准成功集。
 
 ## 工作流
@@ -63,6 +63,12 @@ MMFF94s 没有任何已收敛构象 → 按显式配置决定是否对全部构�
 - 部分电荷总和与形式电荷在配置容差内；
 - SMILES 和索引映射备注存在。
 
+### 7. Uni-Dock pose 到 GNINA pose SDF 的交接
+
+将 `source_3d_qc.sdf` 视为后续 pose 重建的**化学拓扑模板**，将 Meeko 生成并实际送入 Uni-Dock 的单分子 PDBQT 视为**原子序号/对接输入记录**，将 Uni-Dock 输出的 `*_out.pdbqt` 视为**dock 后坐标和 Vina 分数来源**。不要把 PDBQT 直接转换为 SDF 后当作化学正确的 pose；应将输出 pose 的重原子坐标映射回来源 SDF，再重建显式氢并执行结构 QC。
+
+需要为 GNINA `--score_only` 等下游步骤重建 pose SDF 时，读取 [Uni-Dock pose 到 GNINA SDF 交接](references/unidock-pose-to-gnina-sdf.md)。该步骤属于下游 pose 导出/重建，不在本 Skill 中自动执行。
+
 ## 执行
 
 使用 JSON 配置，路径相对配置文件解析：
@@ -80,7 +86,7 @@ python scripts/ligand_3d_pdbqt.py --config run_config.json
 标准交付包括：
 
 - `source_3d_qc.sdf`：所有通过 3D 优化和 3D QC 的配体，在 Meeko 前写出；是后续 pose-SDF 重建的来源模板。
-- `ligands_3d_qc_pass.sdf`、`pdbqt/` 与 `pdbqt_manifest.csv`：已同时通过 3D QC 和 Meeko/PDBQT QC 的对接输入成功集。
+- `ligands_3d_qc_pass.sdf`、`pdbqt/` 与 `pdbqt_manifest.csv`：已同时通过 3D QC 和 Meeko/PDBQT QC 的对接输入成功集；其中单分子 PDBQT 与 manifest 还应保留到 pose-SDF 重建完成，以维持输入 PDBQT 原子序号、来源配体和 Uni-Dock 输出之间的可追溯映射。
 - 成功/失败审计表和汇总 JSON。
 
 PDBQT 成功集可进入 Vina/Uni-Dock 输入测试，但仍需受体、对接盒、redocking 验证和小规模试对接；不要仅凭 PDBQT 生成成功声称整个 docking protocol 已验证。
